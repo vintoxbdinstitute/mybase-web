@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Request — Vintox BD IT Institute | MyBase</title>
+<meta name="description" content="Request a project from Vintox BD IT Institute — website, mobile app, e-commerce, POS or custom software.">
+<style>
+  :root {
+    --carbon: #0A0A0F;
+    --surface: #15151C;
+    --red: #E00010;
+    --text: #F2F2F5;
+    --muted: #9A9AA5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hind Siliguri', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--carbon);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+  .card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 18px;
+    padding: 28px 24px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 6px;
+  }
+  .brand .bolt {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: rgba(224,0,16,.15);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--red); font-size: 22px; font-weight: 800;
+  }
+  h1 { font-size: 22px; font-weight: 800; }
+  .sub { color: var(--muted); font-size: 14px; margin: 6px 0 22px; line-height: 1.5; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; color: #C9C9D2; }
+  label .req { color: var(--red); }
+  input, select, textarea {
+    width: 100%;
+    background: var(--carbon);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--red); }
+  textarea { min-height: 110px; resize: vertical; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  button {
+    width: 100%;
+    margin-top: 22px;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  button:hover { opacity: .9; }
+  button:disabled { opacity: .5; cursor: default; }
+  .msg { margin-top: 16px; padding: 14px; border-radius: 10px; font-size: 14px; display: none; line-height: 1.5; }
+  .msg.ok { display: block; background: rgba(76,175,80,.12); border: 1px solid rgba(76,175,80,.4); }
+  .msg.err { display: block; background: rgba(224,0,16,.10); border: 1px solid rgba(224,0,16,.4); }
+  .foot { margin-top: 18px; text-align: center; color: var(--muted); font-size: 12px; }
+  .foot a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <div class="bolt">⚡</div>
+    <div>
+      <h1>Project Request</h1>
+    </div>
+  </div>
+  <p class="sub">
+    Vintox BD IT Institute — website, mobile app, e-commerce, POS বা custom software প্রজেক্টের
+    জন্য নিচের ফর্মটি পূরণ করুন। Our team will review and contact you.<br>
+    <span style="font-size:12px">* চিহ্নিত ঘরগুলো অবশ্যই পূরণ করতে হবে।</span>
+  </p>
+
+  <form id="f">
+    <div class="row">
+      <div>
+        <label>আপনার নাম <span class="req">*</span></label>
+        <input name="name" required maxlength="200" placeholder="e.g. Rabbi Hossain">
+      </div>
+      <div>
+        <label>কোম্পানি</label>
+        <input name="company" maxlength="200" placeholder="Company (optional)">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>ইমেইল</label>
+        <input name="email" type="email" maxlength="320" placeholder="you@example.com">
+      </div>
+      <div>
+        <label>ফোন</label>
+        <input name="phone" maxlength="40" placeholder="017XXXXXXXX">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>প্রজেক্টের ধরন</label>
+        <select name="project_type">
+          <option value="">— Select —</option>
+          <option>Website</option>
+          <option>Web Application</option>
+          <option>Mobile App</option>
+          <option>E-commerce</option>
+          <option>POS / Business Software</option>
+          <option>Custom Software</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div>
+        <label>বাজেট (ANI)</label>
+        <select name="budget">
+          <option value="">— Select —</option>
+          <option>Under ৳50,000</option>
+          <option>৳50,000 – ৳1,00,000</option>
+          <option>৳1,00,000 – ৳5,00,000</option>
+          <option>৳5,00,000+</option>
+          <option>Not sure yet</option>
+        </select>
+      </div>
+    </div>
+    <label>প্রজেক্টের বিবরণ <span class="req">*</span></label>
+    <textarea name="description" required maxlength="8000"
+      placeholder="কী তৈরি করতে চান, কে ব্যবহার করবে, কোন ফিচার লাগবে — সংক্ষেপে লিখুন…"></textarea>
+
+    <button type="submit" id="btn">Request পাঠান</button>
+    <div class="msg" id="msg"></div>
+  </form>
+
+  <p class="foot">Vintox BD IT Institute · vintoxbd.online · Powered by MyBase</p>
+</div>
+
+<script>
+  // The publishable (anon) key is public by design — the RPC is
+  // security-definer and only inserts a request row.
+  var ENDPOINT = 'https://api.vintoxbd.online/rest/v1/rpc/submit_project_request';
+  var APIKEY = 'sb_publishable_tEkFWFYwu5eHHL3ta7yeAg_SrZPU4zd';
+
+  var form = document.getElementById('f');
+  var btn = document.getElementById('btn');
+  var msg = document.getElementById('msg');
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var data = new FormData(form);
+    var payload = {};
+    data.forEach(function (v, k) { payload[k] = String(v).trim(); });
+
+    if (!payload.name) { showError('আপনার নাম দিন।'); return; }
+    if (!payload.description) { showError('প্রজেক্টের বিবরণ দিন।'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'পাঠানো হচ্ছে…';
+    msg.className = 'msg';
+
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': APIKEY },
+      body: JSON.stringify({ payload: payload })
+    }).then(function (res) {
+      return res.text().then(function (text) { return { ok: res.ok, status: res.status, text: text }; });
+    }).then(function (r) {
+      btn.disabled = false;
+      btn.textContent = 'Request পাঠান';
+      if (r.ok) {
+        form.style.display = 'none';
+        msg.className = 'msg ok';
+        msg.innerHTML = '✅ ধন্যবাদ! আপনার request পেয়েছি।<br>Our team will review it and contact you soon.';
+      } else {
+        var detail = 'অনুরোধ পাঠানো যায়নি — আবার চেষ্টা করুন।';
+        try {
+          var j = JSON.parse(r.text);
+          if (j.message || j.hint || j.details) detail += ' (' + (j.message || j.hint || j.details) + ')';
+        } catch (e) {}
+        showError(detail);
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = 'Request পাঠান';
+      showError('নেটওয়ার্ক সমস্যা — ইন্টারনেট চেক করে আবার চেষ্টা করুন।');
+    });
+  });
+
+  function showError(text) {
+    msg.className = 'msg err';
+    msg.textContent = text;
+  }
+</script>
+</body>
+</html>
