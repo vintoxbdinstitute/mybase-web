@@ -53,7 +53,7 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js?v=1796590487" async></script>
+  <script src="flutter_bootstrap.js?v=1796594353" async></script>
 
 <!-- VX-DL-BLOCK:START -->
 <!--
@@ -71,14 +71,18 @@
   uses (api.vintoxbd.online), which is CORS-open.
 -->
 <div id="vx-dl" aria-hidden="true">
-  <button id="vx-dl-open" type="button">⬇ Download the app</button>
+  <button id="vx-dl-open" type="button" aria-label="Download the app">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3v12" /><path d="m7 11 5 5 5-5" /><path d="M5 21h14" />
+    </svg>
+    <span>Download the app</span>
+  </button>
 
   <div id="vx-dl-back" role="dialog" aria-modal="true" aria-labelledby="vx-dl-title">
     <div id="vx-dl-card">
       <button id="vx-dl-x" type="button" aria-label="Close">✕</button>
-      <h2 id="vx-dl-title">Download the MyBase app</h2>
-      <p class="vx-sub">Paste the download key your admin generated in the
-      app (Settings → Team &amp; Roles → Keys).</p>
+      <h2 id="vx-dl-title">Download the app</h2>
 
       <div id="vx-dl-step1">
         <input id="vx-dl-key" type="text" inputmode="text" autocomplete="off"
@@ -104,19 +108,43 @@
      button is an in-flow block that lives directly under the Sign In
      button, and a MutationObserver hides the whole thing the moment the
      app leaves the login screen. */
+  /* v2.0.14 (owner: "sundor button hobe emon baje button keno"): a real,
+     tappable outlined button that matches the Sign In control — glass
+     surface, icon + label, generous height, proper hover/press states. */
   #vx-dl-open {
     display: none;                 /* shown only on the login screen */
     position: fixed; left: 50%; transform: translateX(-50%);
-    bottom: 22px; z-index: 9000;
-    width: min(360px, calc(100vw - 36px)); box-sizing: border-box;
-    padding: 13px 18px; border: 0; border-radius: 12px; cursor: pointer;
-    background: transparent; color: #94a3b8;
-    font: 600 13.5px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    letter-spacing: .2px; text-decoration: underline; text-underline-offset: 3px;
-    text-align: center;
+    bottom: 26px; z-index: 9000;
+    width: min(340px, calc(100vw - 40px)); box-sizing: border-box;
+    height: 50px; padding: 0 20px;
+    display: none; align-items: center; justify-content: center; gap: 9px;
+    border: 1.5px solid rgba(148,163,184,.45);
+    border-radius: 14px; cursor: pointer;
+    background: rgba(255,255,255,.06);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    color: #e5e7eb;
+    font: 700 14.5px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: .2px;
+    box-shadow: 0 6px 22px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+    transition: transform .16s ease, background .16s ease, border-color .16s ease;
   }
-  #vx-dl-open.on { display: block; }
-  #vx-dl-open:hover { color: #e2e8f0; }
+  #vx-dl-open.on { display: inline-flex; }
+  #vx-dl-open:hover {
+    background: rgba(255,255,255,.12);
+    border-color: rgba(203,213,225,.75);
+    transform: translateX(-50%) translateY(-1px);
+  }
+  #vx-dl-open:active { transform: translateX(-50%) translateY(0) scale(.985); }
+  #vx-dl-open svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  /* light theme (the login screen may be light) */
+  @media (prefers-color-scheme: light) {
+    #vx-dl-open {
+      background: #fff; color: #0f172a;
+      border-color: #e2e8f0;
+      box-shadow: 0 8px 24px rgba(15,23,42,.12), inset 0 1px 0 #fff;
+    }
+    #vx-dl-open:hover { background: #f8fafc; border-color: #cbd5e1; }
+  }
   #vx-dl-back {
     position: fixed; inset: 0; z-index: 9001; display: none;
     background: rgba(15,23,42,.55); backdrop-filter: blur(3px);
