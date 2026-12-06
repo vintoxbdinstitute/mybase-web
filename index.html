@@ -53,6 +53,205 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js?v=1796462306" async></script>
+  <script src="flutter_bootstrap.js?v=1796575616" async></script>
+
+<!-- VX-DL-BLOCK:START -->
+<!--
+  v2.0.9 — "Download the app" block for the website login screen.
+
+  Owner's rules:
+    * the button sits on the login screen (next to Sign In);
+    * pressing it asks for a SECRET KEY that an admin created in the app
+      (Settings → Team & Roles → Download access keys);
+    * the key buys a link that is valid for FIVE MINUTES and works once.
+
+  This block is injected into the built Flutter web index.html by
+  tools/patch_web_login.py, so it survives every CI deploy. It talks to
+  the `release-download` edge function through the same proxy the app
+  uses (api.vintoxbd.online), which is CORS-open.
+-->
+<div id="vx-dl" aria-hidden="true">
+  <button id="vx-dl-open" type="button">⬇ Download the app</button>
+
+  <div id="vx-dl-back" role="dialog" aria-modal="true" aria-labelledby="vx-dl-title">
+    <div id="vx-dl-card">
+      <button id="vx-dl-x" type="button" aria-label="Close">✕</button>
+      <h2 id="vx-dl-title">Download the MyBase app</h2>
+      <p class="vx-sub">Enter the download key your team gave you.</p>
+
+      <div id="vx-dl-step1">
+        <input id="vx-dl-key" type="text" inputmode="text" autocomplete="off"
+               spellcheck="false" placeholder="MB-XXXX-XXXX-XXXX" />
+        <button id="vx-dl-go" type="button">Continue</button>
+        <p id="vx-dl-err" class="vx-err"></p>
+      </div>
+
+      <div id="vx-dl-step2" hidden>
+        <div id="vx-dl-timer">5:00</div>
+        <p class="vx-sub">This link works once and expires when the timer hits 0.</p>
+        <a id="vx-dl-link" href="#" class="vx-dl-btn">Download APK</a>
+        <button id="vx-dl-copy" type="button" class="vx-ghost">Copy link</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  #vx-dl-open {
+    position: fixed; right: 18px; bottom: 18px; z-index: 9000;
+    padding: 13px 20px; border: 0; border-radius: 999px; cursor: pointer;
+    background: #0f172a; color: #fff; font: 700 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    box-shadow: 0 10px 28px rgba(15,23,42,.28);
+  }
+  #vx-dl-open:hover { background: #1e293b; }
+  #vx-dl-back {
+    position: fixed; inset: 0; z-index: 9001; display: none;
+    background: rgba(15,23,42,.55); backdrop-filter: blur(3px);
+    align-items: center; justify-content: center; padding: 18px;
+  }
+  #vx-dl-back.on { display: flex; }
+  #vx-dl-card {
+    position: relative; width: 100%; max-width: 380px; background: #fff;
+    border-radius: 18px; padding: 22px 20px 20px;
+    box-shadow: 0 24px 60px rgba(15,23,42,.35);
+    font: 400 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #0f172a;
+  }
+  #vx-dl-card h2 { margin: 0 0 4px; font-size: 17px; }
+  #vx-dl-card .vx-sub { margin: 0 0 14px; font-size: 12.5px; color: #64748b; }
+  #vx-dl-x {
+    position: absolute; top: 10px; right: 10px; border: 0; background: transparent;
+    font-size: 15px; color: #64748b; cursor: pointer; padding: 6px;
+  }
+  #vx-dl-key {
+    width: 100%; box-sizing: border-box; padding: 13px 14px; border-radius: 12px;
+    border: 1.5px solid #e2e8f0; font: 700 16px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 1.4px; text-transform: uppercase; color: #0f172a; background: #f8fafc;
+  }
+  #vx-dl-key:focus { outline: none; border-color: #0f172a; background: #fff; }
+  #vx-dl-go, .vx-dl-btn {
+    display: block; width: 100%; margin-top: 12px; padding: 13px 16px;
+    border: 0; border-radius: 12px; background: #e00010; color: #fff;
+    font: 700 14px/1 system-ui, sans-serif; cursor: pointer; text-align: center;
+    text-decoration: none;
+  }
+  #vx-dl-go:disabled { opacity: .6; cursor: default; }
+  .vx-ghost {
+    display: block; width: 100%; margin-top: 8px; padding: 11px 16px;
+    background: #f1f5f9; color: #334155; border: 0; border-radius: 12px;
+    font: 700 13px/1 system-ui, sans-serif; cursor: pointer;
+  }
+  .vx-err { min-height: 16px; margin: 10px 0 0; font-size: 12.5px; color: #dc2626; }
+  #vx-dl-timer {
+    font: 800 34px/1 ui-monospace, monospace; text-align: center;
+    color: #15803d; margin: 4px 0 6px;
+  }
+  #vx-dl-timer.warn { color: #b45309; }
+  @media (display-mode: standalone) { #vx-dl-open { display: none; } }
+</style>
+
+<script>
+(function () {
+  // Same proxy the app uses; CORS is open on the edge functions.
+  var FN = 'https://api.vintoxbd.online/functions/v1/release-download';
+  var KEY_HDR = 'sb_publishable_tEkFWFYwu5eHHL3ta7yeAg_SrZPU4zd';
+
+  var back = document.getElementById('vx-dl-back');
+  var openBtn = document.getElementById('vx-dl-open');
+  var keyIn = document.getElementById('vx-dl-key');
+  var goBtn = document.getElementById('vx-dl-go');
+  var errEl = document.getElementById('vx-dl-err');
+  var step1 = document.getElementById('vx-dl-step1');
+  var step2 = document.getElementById('vx-dl-step2');
+  var linkEl = document.getElementById('vx-dl-link');
+  var timerEl = document.getElementById('vx-dl-timer');
+  var copyBtn = document.getElementById('vx-dl-copy');
+  var tick = null;
+
+  function norm(v) { return (v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function fmtKey(v) {
+    var s = norm(v), out = [];
+    for (var i = 0; i < s.length && out.length < 3; i += 4) out.push(s.substr(i, 4));
+    if (s.slice(0, 1) === 'M' && out[0] && out[0].length <= 4) return s.replace(/(.{2})(.{4})(.{4})?(.{4})?/, function (_, a, b, c, d) {
+      return a + '-' + b + (c ? '-' + c : '') + (d ? '-' + d : '');
+    });
+    return out.join('-');
+  }
+
+  function show(on) {
+    back.classList.toggle('on', on);
+    if (on) { keyIn.value = ''; errEl.textContent = ''; step1.hidden = false; step2.hidden = true; keyIn.focus(); }
+    if (!on && tick) { clearInterval(tick); tick = null; }
+  }
+
+  function err(msg) { errEl.textContent = msg; }
+
+  var MSG = {
+    invalid_key: 'That key is not valid. Check it with your team.',
+    key_revoked: 'That key has been revoked. Ask your team for a new one.',
+    missing_key: 'Type the key first.'
+  };
+
+  keyIn.addEventListener('input', function () {
+    var at = keyIn.selectionStart === keyIn.value.length;
+    keyIn.value = fmtKey(keyIn.value);
+    if (at) keyIn.selectionStart = keyIn.selectionEnd = keyIn.value.length;
+  });
+  keyIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') goBtn.click(); });
+
+  goBtn.addEventListener('click', function () {
+    var key = keyIn.value.trim();
+    if (!norm(key)) { err(MSG.missing_key); return; }
+    goBtn.disabled = true; err('');
+    fetch(FN, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'apikey': KEY_HDR },
+      body: JSON.stringify({ action: 'link', key: key, variant: 'universal' })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        goBtn.disabled = false;
+        if (!res.ok || !res.j.ok) {
+          err(MSG[res.j.error] || ('Could not create the link (' + (res.j.error || 'error') + ').'));
+          return;
+        }
+        step1.hidden = true; step2.hidden = false;
+        linkEl.href = res.j.url;
+        var left = res.j.ttl_seconds || 300;
+        timerEl.textContent = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
+        timerEl.classList.remove('warn');
+        tick = setInterval(function () {
+          left--;
+          if (left <= 0) {
+            clearInterval(tick); tick = null;
+            timerEl.textContent = '0:00';
+            linkEl.textContent = 'Link expired';
+            linkEl.removeAttribute('href');
+            linkEl.style.opacity = '0.5';
+            linkEl.style.pointerEvents = 'none';
+            return;
+          }
+          timerEl.textContent = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
+          if (left <= 60) timerEl.classList.add('warn');
+        }, 1000);
+      })
+      .catch(function () { goBtn.disabled = false; err('Network error — try again.'); });
+  });
+
+  copyBtn.addEventListener('click', function () {
+    if (!linkEl.href) return;
+    navigator.clipboard.writeText(linkEl.href).then(function () {
+      copyBtn.textContent = 'Copied';
+      setTimeout(function () { copyBtn.textContent = 'Copy link'; }, 1600);
+    });
+  });
+
+  openBtn.addEventListener('click', function () { show(true); });
+  document.getElementById('vx-dl-x').addEventListener('click', function () { show(false); });
+  back.addEventListener('click', function (e) { if (e.target === back) show(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') show(false); });
+})();
+</script>
+
+<!-- VX-DL-BLOCK:END -->
 </body>
 </html>
