@@ -53,7 +53,7 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js?v=1796594353" async></script>
+  <script src="flutter_bootstrap.js?v=1796596405" async></script>
 
 <!-- VX-DL-BLOCK:START -->
 <!--
@@ -118,33 +118,25 @@
     width: min(340px, calc(100vw - 40px)); box-sizing: border-box;
     height: 50px; padding: 0 20px;
     display: none; align-items: center; justify-content: center; gap: 9px;
-    border: 1.5px solid rgba(148,163,184,.45);
+    /* v2.0.15 (owner: "download button er colour blue koro") */
+    border: 1.5px solid #2563eb;
     border-radius: 14px; cursor: pointer;
-    background: rgba(255,255,255,.06);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    color: #e5e7eb;
+    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+    color: #ffffff;
     font: 700 14.5px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     letter-spacing: .2px;
-    box-shadow: 0 6px 22px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+    box-shadow: 0 8px 22px rgba(37,99,235,.38), inset 0 1px 0 rgba(255,255,255,.18);
     transition: transform .16s ease, background .16s ease, border-color .16s ease;
   }
   #vx-dl-open.on { display: inline-flex; }
   #vx-dl-open:hover {
-    background: rgba(255,255,255,.12);
-    border-color: rgba(203,213,225,.75);
+    background: linear-gradient(180deg, #4b8ef8 0%, #1d4ed8 100%);
+    border-color: #1d4ed8;
     transform: translateX(-50%) translateY(-1px);
   }
   #vx-dl-open:active { transform: translateX(-50%) translateY(0) scale(.985); }
   #vx-dl-open svg { width: 18px; height: 18px; flex: 0 0 18px; }
-  /* light theme (the login screen may be light) */
-  @media (prefers-color-scheme: light) {
-    #vx-dl-open {
-      background: #fff; color: #0f172a;
-      border-color: #e2e8f0;
-      box-shadow: 0 8px 24px rgba(15,23,42,.12), inset 0 1px 0 #fff;
-    }
-    #vx-dl-open:hover { background: #f8fafc; border-color: #cbd5e1; }
-  }
+
   #vx-dl-back {
     position: fixed; inset: 0; z-index: 9001; display: none;
     background: rgba(15,23,42,.55); backdrop-filter: blur(3px);
@@ -306,14 +298,36 @@
                  document.body;
       txt = (host.innerText || '').toLowerCase();
     } catch (e) { txt = ''; }
-    var hasSignIn = txt.indexOf('sign in') !== -1 ||
-                    txt.indexOf('password') !== -1 ||
-                    txt.indexOf('email') !== -1;
-    var hasPasswordField =
-        !!document.querySelector('input[type="password"]');
-    // Signed-in screens never show a password field AND never show
-    // "Sign In" — require at least one login-ish signal.
-    var next = hasPasswordField || hasSignIn;
+    // v2.0.15 (owner: "email ba password field a na client korle" →
+    // the button may NOT appear before BOTH fields are typed in).
+    // Flutter web draws its fields on a canvas, so the only reliable
+    // signal is the hidden input the engine keeps for IME/keyboard:
+    // when the user focuses a field, a real <input>/<textarea> exists
+    // and carries what they typed.
+    var fields = document.querySelectorAll(
+      'flt-text-editing-host input, flt-text-editing-host textarea, ' +
+      'flutter-view input, flutter-view textarea, ' +
+      'input, textarea');
+    var hasEmail = false, hasPassword = false, filled = 0;
+    for (var i = 0; i < fields.length; i++) {
+      var el = fields[i];
+      var v = (el.value || '').trim();
+      var t = (el.type || '').toLowerCase();
+      var hint = ((el.getAttribute('aria-label') || '') + ' ' +
+                  (el.getAttribute('placeholder') || '') + ' ' +
+                  (el.getAttribute('autocomplete') || '')).toLowerCase();
+      if (t === 'password' || hint.indexOf('password') !== -1) {
+        if (v.length > 0) hasPassword = true;
+      } else if (v.length > 0) {
+        hasEmail = true;
+      }
+      if (v.length > 0) filled++;
+    }
+    // also treat a canvas-rendered password field as "present but empty"
+    var onLoginScreen = txt.indexOf('sign in') !== -1 ||
+                        txt.indexOf('password') !== -1 ||
+                        document.querySelector('input[type="password"]') !== null;
+    var next = onLoginScreen && hasEmail && hasPassword;
     if (next !== loginVisible) {
       loginVisible = next;
       openBtn.classList.toggle('on', loginVisible);
@@ -321,7 +335,10 @@
     }
   }
   detectLogin();
-  setInterval(detectLogin, 700);
+  setInterval(detectLogin, 500);
+  document.addEventListener('input', detectLogin, true);
+  document.addEventListener('keyup', detectLogin, true);
+  document.addEventListener('focusin', detectLogin, true);
   new MutationObserver(detectLogin).observe(document.body, {
     childList: true, subtree: true, attributes: true,
     attributeFilter: ['aria-label', 'hidden', 'style']
