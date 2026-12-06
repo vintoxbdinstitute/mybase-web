@@ -53,7 +53,7 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js?v=1796578409" async></script>
+  <script src="flutter_bootstrap.js?v=1796590487" async></script>
 
 <!-- VX-DL-BLOCK:START -->
 <!--
@@ -77,7 +77,8 @@
     <div id="vx-dl-card">
       <button id="vx-dl-x" type="button" aria-label="Close">✕</button>
       <h2 id="vx-dl-title">Download the MyBase app</h2>
-      <p class="vx-sub">Enter the download key your team gave you.</p>
+      <p class="vx-sub">Paste the download key your admin generated in the
+      app (Settings → Team &amp; Roles → Keys).</p>
 
       <div id="vx-dl-step1">
         <input id="vx-dl-key" type="text" inputmode="text" autocomplete="off"
@@ -88,7 +89,8 @@
 
       <div id="vx-dl-step2" hidden>
         <div id="vx-dl-timer">5:00</div>
-        <p class="vx-sub">This link works once and expires when the timer hits 0.</p>
+        <p class="vx-sub">One use only. Expires when the timer hits 0.</p>
+        <div id="vx-dl-linkbox" hidden></div>
         <a id="vx-dl-link" href="#" class="vx-dl-btn">Download APK</a>
         <button id="vx-dl-copy" type="button" class="vx-ghost">Copy link</button>
       </div>
@@ -97,13 +99,24 @@
 </div>
 
 <style>
+  /* v2.0.13 (owner: "web a download button all time keno? just login er
+     somoy sign in er niche thakbe"): NOT a floating pill any more. The
+     button is an in-flow block that lives directly under the Sign In
+     button, and a MutationObserver hides the whole thing the moment the
+     app leaves the login screen. */
   #vx-dl-open {
-    position: fixed; right: 18px; bottom: 18px; z-index: 9000;
-    padding: 13px 20px; border: 0; border-radius: 999px; cursor: pointer;
-    background: #0f172a; color: #fff; font: 700 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    box-shadow: 0 10px 28px rgba(15,23,42,.28);
+    display: none;                 /* shown only on the login screen */
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: 22px; z-index: 9000;
+    width: min(360px, calc(100vw - 36px)); box-sizing: border-box;
+    padding: 13px 18px; border: 0; border-radius: 12px; cursor: pointer;
+    background: transparent; color: #94a3b8;
+    font: 600 13.5px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: .2px; text-decoration: underline; text-underline-offset: 3px;
+    text-align: center;
   }
-  #vx-dl-open:hover { background: #1e293b; }
+  #vx-dl-open.on { display: block; }
+  #vx-dl-open:hover { color: #e2e8f0; }
   #vx-dl-back {
     position: fixed; inset: 0; z-index: 9001; display: none;
     background: rgba(15,23,42,.55); backdrop-filter: blur(3px);
@@ -147,6 +160,13 @@
     color: #15803d; margin: 4px 0 6px;
   }
   #vx-dl-timer.warn { color: #b45309; }
+  /* v2.0.13: the link-creation step now lives in the app (Settings →
+     Team & Roles), so the website only takes a key and downloads. */
+  #vx-dl-linkbox {
+    margin: 10px 0 2px; padding: 12px 14px; border-radius: 12px;
+    background: #f1f5f9; font: 700 13.5px/1.5 ui-monospace, monospace;
+    word-break: break-all; color: #0f172a; text-align: center;
+  }
   @media (display-mode: standalone) { #vx-dl-open { display: none; } }
 </style>
 
@@ -243,6 +263,40 @@
       copyBtn.textContent = 'Copied';
       setTimeout(function () { copyBtn.textContent = 'Copy link'; }, 1600);
     });
+  });
+
+  // ---- login-screen detection (v2.0.13) ----------------------------
+  // The Flutter web app renders into <flutter-view>/<flt-glass-pane>. The
+  // login screen is the only one that shows the password field; anywhere
+  // else the download button must vanish completely.
+  var loginVisible = false;
+  function detectLogin() {
+    var txt = '';
+    try {
+      var host = document.querySelector('flt-glass-pane') ||
+                 document.querySelector('flutter-view') ||
+                 document.body;
+      txt = (host.innerText || '').toLowerCase();
+    } catch (e) { txt = ''; }
+    var hasSignIn = txt.indexOf('sign in') !== -1 ||
+                    txt.indexOf('password') !== -1 ||
+                    txt.indexOf('email') !== -1;
+    var hasPasswordField =
+        !!document.querySelector('input[type="password"]');
+    // Signed-in screens never show a password field AND never show
+    // "Sign In" — require at least one login-ish signal.
+    var next = hasPasswordField || hasSignIn;
+    if (next !== loginVisible) {
+      loginVisible = next;
+      openBtn.classList.toggle('on', loginVisible);
+      if (!loginVisible && back.classList.contains('on')) show(false);
+    }
+  }
+  detectLogin();
+  setInterval(detectLogin, 700);
+  new MutationObserver(detectLogin).observe(document.body, {
+    childList: true, subtree: true, attributes: true,
+    attributeFilter: ['aria-label', 'hidden', 'style']
   });
 
   openBtn.addEventListener('click', function () { show(true); });
